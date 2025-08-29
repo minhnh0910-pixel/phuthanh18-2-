@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload with Frame</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+    #canvas {
+      position: relative;
+      margin-top: 20px;
+    }
+    canvas {
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h2>Upload ảnh để chèn vào khung</h2>
+  <input type="file" id="upload" accept="image/*">
+
+  <div id="canvas">
+    <canvas id="myCanvas" width="600" height="600"></canvas>
+  </div>
+
+  <script>
+    const upload = document.getElementById("upload");
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const frame = new Image();
+    frame.src = "frame.png"; // file khung của bạn
+
+    upload.addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          // Vẽ ảnh user
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          // Vẽ khung đè lên
+          frame.onload = function() {
+            ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+          };
+          if (frame.complete) {
+            ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
